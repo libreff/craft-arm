@@ -128,7 +128,7 @@ end)
 RegisterNUICallback('unlockRecipe', function(data, cb)
     CreateThread(function()
         if not activeTableId then cb({ ok = false, code = 'invalid_table' }); return end
-        local response = lib.callback.await('craftarm:server:unlockRecipe', false, activeTableId, data and data.recipeId)
+        local response = lib.callback.await('craftarm:server:unlockRecipe', false, activeTableId, data and data.schemaId)
         cb(response or { ok = false })
         if response and response.ok then notify(Config.Locale.schemaLearned, 'success')
         else notify(messageForCode(response and response.code, response), 'error') end
@@ -285,8 +285,6 @@ local function editSettings()
     local input = lib.inputDialog('Configuration Craft Arm', {
         { type = 'input', label = 'Prop par défaut', default = s.tableModel, required = true },
         { type = 'input', label = 'Nom par défaut', default = s.tableLabel, required = true },
-        { type = 'input', label = 'Item du schéma SNS', default = s.schemaItem, required = true },
-        { type = 'input', label = 'Item SNS Pistol donné', default = s.outputItem, required = true },
         { type = 'input', label = 'Item ferraille', default = s.scrapItem, required = true },
         { type = 'input', label = 'Item matériel militaire', default = s.militaryItem, required = true },
         { type = 'input', label = 'Item poudre à canon', default = s.powderItem, required = true }
@@ -294,7 +292,7 @@ local function editSettings()
     if input then
         if not validateObjectModel(tostring(input[1]):lower()) then notify('Modèle de prop invalide.', 'error')
         else
-            creatorSave('settings', { tableModel = input[1], tableLabel = input[2], schemaItem = input[3], outputItem = input[4], scrapItem = input[5], militaryItem = input[6], powderItem = input[7] })
+            creatorSave('settings', { tableModel = input[1], tableLabel = input[2], scrapItem = input[3], militaryItem = input[4], powderItem = input[5] })
         end
     end
     openCreator()
@@ -335,7 +333,7 @@ openCreator = function()
         options = {
             { title = 'Placer une table', description = 'Placement précis par raycast avec aperçu du prop.', icon = 'hammer', onSelect = placeTable },
             { title = 'Supprimer une table', description = ('%s table(s) enregistrée(s).'):format(#runtime.tables), icon = 'trash', onSelect = deleteTableMenu },
-            { title = 'Configuration générale', description = 'Prop, schéma, matériaux et item final.', icon = 'sliders', onSelect = editSettings }
+            { title = 'Configuration générale', description = 'Prop par défaut, nom et identifiants des trois matériaux.', icon = 'sliders', onSelect = editSettings }
         }
     })
     lib.showContext('craftarm_creator')

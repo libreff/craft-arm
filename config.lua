@@ -30,11 +30,20 @@ Config.Interaction = {
 Config.Defaults = {
     tableModel = 'gr_prop_gr_bench_04b',
     tableLabel = 'Établi clandestin',
-    outputItem = 'WEAPON_SNSPISTOL',
-    schemaItem = 'schémassnspistol',
     scrapItem = 'ferraille',
     militaryItem = 'matérielmilitaire',
     powderItem = 'poudreàcanon'
+}
+
+-- Les schémas et les résultats sont définis dans le code du catalogue.
+-- Ils ne sont volontairement pas modifiables depuis le Creator.
+Config.Schemas = {
+    sns = {
+        id = 'sns',
+        name = 'Schéma SNS Pistol',
+        item = 'schémassnspistol',
+        recipes = { 'sns_pistol', 'ammo_45' }
+    }
 }
 
 Config.Recipes = {
@@ -42,14 +51,29 @@ Config.Recipes = {
         id = 'sns_pistol',
         name = 'SNS Pistol',
         description = 'Arme compacte assemblée artisanalement.',
-        schemaItem = Config.Defaults.schemaItem,
-        outputItem = Config.Defaults.outputItem,
+        schemaId = 'sns',
+        gameType = 'weapon',
+        outputItem = 'WEAPON_SNSPISTOL',
         outputAmount = 1,
         minimumDuration = 28,
         ingredients = {
             { item = Config.Defaults.scrapItem, label = 'Ferraille', count = 10 },
             { item = Config.Defaults.militaryItem, label = 'Matériel militaire', count = 5 },
             { item = Config.Defaults.powderItem, label = 'Poudre à canon', count = 10 }
+        }
+    },
+    ammo_45 = {
+        id = 'ammo_45',
+        name = '.45 ACP',
+        description = 'Six cartouches, soit un chargeur standard complet du SNS Pistol.',
+        schemaId = 'sns',
+        gameType = 'ammo',
+        outputItem = 'ammo-45',
+        outputAmount = 6,
+        minimumDuration = 18,
+        ingredients = {
+            { item = Config.Defaults.militaryItem, label = 'Matériel militaire', count = 2 },
+            { item = Config.Defaults.powderItem, label = 'Poudre à canon', count = 6 }
         }
     }
 }
@@ -69,7 +93,7 @@ Config.Locale = {
     craftBusy = 'Une fabrication est déjà en cours.',
     craftStarted = 'Les matériaux ont été placés dans la table.',
     craftCancelled = 'Fabrication abandonnée. Les matériaux engagés sont perdus.',
-    craftSuccess = 'SNS Pistol fabriqué et ajouté à votre inventaire.',
+    craftSuccess = 'Fabrication terminée et ajoutée à votre inventaire.',
     inventoryFull = "Libérez de la place puis récupérez l'arme sur cette table.",
     raycastHelp = '[E] Poser  |  [←/→] Rotation  |  [Retour] Annuler'
 }

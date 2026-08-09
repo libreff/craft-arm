@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Craft Arm</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
     <main id="workbench" class="screen hidden" aria-hidden="true">
@@ -14,43 +15,56 @@
                 <div>
                     <p class="eyebrow">ATELIER CLANDESTIN</p>
                     <h1 id="table-label">Établi clandestin</h1>
-                    <p>Les schémas enregistrés appartiennent définitivement à cette table.</p>
+                    <p>Un schéma inséré appartient définitivement à cette table et à tous ses utilisateurs.</p>
                 </div>
                 <button id="close-workbench" class="close-button" aria-label="Fermer">×</button>
             </header>
 
             <div class="bench-content">
-                <article class="blueprint-card">
-                    <div class="blueprint-grid"></div>
-                    <span id="recipe-state" class="recipe-state">SCHÉMA VERROUILLÉ</span>
-                    <div class="weapon-drawing" aria-hidden="true">
-                        <i class="drawing-slide"></i><i class="drawing-grip"></i><i class="drawing-trigger"></i><i class="drawing-mag"></i>
-                    </div>
-                    <div class="blueprint-copy">
-                        <p>PLAN DE FABRICATION 01</p>
-                        <h2>SNS Pistol</h2>
-                        <span>Canon · Chargeur · Crosse</span>
-                    </div>
-                </article>
-
-                <section class="recipe-panel">
-                    <div class="recipe-heading">
-                        <div><p class="eyebrow">RECETTE PARTAGÉE</p><h2>SNS Pistol</h2></div>
-                        <span class="difficulty">FABRICATION MANUELLE</span>
-                    </div>
-                    <p class="recipe-description">Fonte des matériaux, moulage des composants puis assemblage complet.</p>
+                <section class="blueprint-column">
+                    <article class="blueprint-card">
+                        <div class="blueprint-grid"></div>
+                        <span id="recipe-state" class="recipe-state">SCHÉMA VERROUILLÉ</span>
+                        <img class="blueprint-weapon" src="assets/sns-pistol.png" alt="Schéma du SNS Pistol">
+                        <span class="dimension-line dimension-top">156 mm</span>
+                        <span class="dimension-line dimension-side">102 mm</span>
+                        <div class="blueprint-copy">
+                            <p>PLAN DE FABRICATION 01</p>
+                            <h2>SNS Pistol</h2>
+                            <span>Arme complète · Chargeur standard .45 ACP</span>
+                        </div>
+                    </article>
 
                     <div id="schema-slot" class="schema-slot">
                         <div class="schema-icon"><i></i><i></i><i></i></div>
-                        <div><small>SCHÉMA REQUIS</small><strong id="schema-name">schémassnspistol</strong><span id="schema-help">Insérez le schéma une seule fois.</span></div>
+                        <div>
+                            <small>SCHÉMA REQUIS</small>
+                            <strong id="schema-name">schémassnspistol</strong>
+                            <span id="schema-help">Débloque l’arme et ses munitions sur cette table.</span>
+                        </div>
                         <button id="unlock-button">Insérer</button>
                     </div>
+                </section>
 
-                    <div class="materials-heading"><span>MATÉRIAUX NÉCESSAIRES</span><span>STOCK PERSONNEL</span></div>
-                    <div id="ingredients" class="ingredients"></div>
+                <section class="catalog-panel">
+                    <div class="catalog-heading">
+                        <div><p class="eyebrow">FABRICATIONS DISPONIBLES</p><h2>Catalogue SNS</h2></div>
+                        <span class="difficulty">FABRICATION MANUELLE</span>
+                    </div>
+                    <div id="recipe-list" class="recipe-list"></div>
+
+                    <article class="recipe-detail">
+                        <div class="detail-heading">
+                            <div><small id="selected-kind">ARME DE POING</small><h3 id="selected-name">SNS Pistol</h3></div>
+                            <img id="selected-image" src="assets/sns-pistol.png" alt="Objet fabriqué">
+                        </div>
+                        <p id="selected-description">Fonte des matériaux, moulage des composants puis assemblage complet.</p>
+                        <div class="materials-heading"><span>MATÉRIAUX NÉCESSAIRES</span><span>STOCK PERSONNEL</span></div>
+                        <div id="ingredients" class="ingredients"></div>
+                    </article>
 
                     <div class="craft-actions">
-                        <button id="claim-button" class="secondary-button hidden">Récupérer l’arme terminée</button>
+                        <button id="claim-button" class="secondary-button hidden">Récupérer la fabrication terminée</button>
                         <button id="craft-button" class="primary-button">Commencer la fabrication</button>
                     </div>
                 </section>

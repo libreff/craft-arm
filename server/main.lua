@@ -12,8 +12,6 @@ local runtime = {
     settings = {
         tableModel = Config.Defaults.tableModel,
         tableLabel = Config.Defaults.tableLabel,
-        outputItem = Config.Defaults.outputItem,
-        schemaItem = Config.Defaults.schemaItem,
         scrapItem = Config.Defaults.scrapItem,
         militaryItem = Config.Defaults.militaryItem,
         powderItem = Config.Defaults.powderItem
@@ -141,8 +139,6 @@ local function normalize(decoded)
     runtime.settings = {
         tableModel = cleanModel(settings.tableModel, Config.Defaults.tableModel),
         tableLabel = cleanText(settings.tableLabel, Config.Defaults.tableLabel, 60),
-        outputItem = cleanText(settings.outputItem, Config.Defaults.outputItem),
-        schemaItem = cleanText(settings.schemaItem, Config.Defaults.schemaItem),
         scrapItem = cleanText(settings.scrapItem, Config.Defaults.scrapItem),
         militaryItem = cleanText(settings.militaryItem, Config.Defaults.militaryItem),
         powderItem = cleanText(settings.powderItem, Config.Defaults.powderItem)
@@ -154,13 +150,16 @@ local function normalize(decoded)
         local coords = source and cleanCoords(source.coords)
         local id = source and math.floor(tonumber(source.id) or 0) or 0
         if coords and id > 0 then
+            local recipes = type(source.recipes) == 'table' and source.recipes or {}
+            -- Migration v1 : un schéma SNS déjà mémorisé débloque aussi les .45 ACP.
+            if recipes.sns_pistol == true then recipes.ammo_45 = true end
             runtime.tables[#runtime.tables + 1] = {
                 id = id,
                 coords = coords,
                 heading = (tonumber(source.heading) or 0.0) % 360.0,
                 model = cleanModel(source.model, runtime.settings.tableModel),
                 label = cleanText(source.label, runtime.settings.tableLabel, 60),
-                recipes = type(source.recipes) == 'table' and source.recipes or {}
+                recipes = recipes
             }
         end
     end
@@ -195,25 +194,44 @@ local function recipeFor(id)
     local base = Config.Recipes[tostring(id or '')]
     if not base then return nil end
     local recipe = copy(base)
-    recipe.schemaItem = runtime.settings.schemaItem
-    recipe.outputItem = runtime.settings.outputItem
-    recipe.ingredients = {
-        { item = runtime.settings.scrapItem, label = 'Ferraille', count = 10 },
-        { item = runtime.settings.militaryItem, label = 'Matériel militaire', count = 5 },
-        { item = runtime.settings.powderItem, label = 'Poudre à canon', count = 10 }
-    }
+    if recipe.id == 'sns_pistol' then
+        recipe.ingredients = {
+            { item = runtime.settings.scrapItem, label = 'Ferraille', count = 10 },
+            { item = runtime.settings.militaryItem, label = 'Matériel militaire', count = 5 },
+            { item = runtime.settings.powderItem, label = 'Poudre à canon', count = 10 }
+        }
+    elseif recipe.id == 'ammo_45' then
+        recipe.ingredients = {
+            { item = runtime.settings.militaryItem, label = 'Matériel militaire', count = 2 },
+            { item = runtime.settings.powderItem, label = 'Poudre à canon', count = 6 }
+        }
+    end
     return recipe
 end
 
 local function recipeView(source, craftTable, recipe)
     local view = copy(recipe)
     view.learned = craftTable.recipes[recipe.id] == true
-    view.hasSchema = inventoryCount(source, recipe.schemaItem) > 0
     for i = 1, #view.ingredients do
         view.ingredients[i].owned = inventoryCount(source, view.ingredients[i].item)
         view.ingredients[i].enough = view.ingredients[i].owned >= view.ingredients[i].count
     end
     return view
+end
+
+local function schemaView(source, craftTable)
+    local schema = Config.Schemas.sns
+    local learned = true
+    for i = 1, #schema.recipes do
+        if craftTable.recipes[schema.recipes[i]] ~= true then learned = false break end
+    end
+    return {
+        id = schema.id,
+        name = schema.name,
+        item = schema.item,
+        learned = learned,
+        hasItem = inventoryCount(source, schema.item) > 0
+    }
 end
 
 local function publishRuntime()
@@ -248,35 +266,43 @@ lib.callback.register('craftarm:server:getTable', function(source, tableId)
     local craftTable = findTable(tableId)
     if not craftTable then return { ok = false, code = 'invalid_table' } end
     if not nearTable(source, craftTable) then return { ok = false, code = 'too_far' } end
-    local recipe = recipeFor('sns_pistol')
     local session = craftSessions[source]
     return {
         ok = true,
         tableId = craftTable.id,
         label = craftTable.label,
-        recipe = recipeView(source, craftTable, recipe),
+        schema = schemaView(source, craftTable),
+        recipes = {
+            recipeView(source, craftTable, recipeFor('sns_pistol')),
+            recipeView(source, craftTable, recipeFor('ammo_45'))
+        },
         pending = session and session.tableId == craftTable.id and session.finished == true or false
     }
 end)
 
-lib.callback.register('craftarm:server:unlockRecipe', function(source, tableId, recipeId)
+lib.callback.register('craftarm:server:unlockRecipe', function(source, tableId, schemaId)
     if limited(source, 'unlock', 800) then return { ok = false, code = 'rate_limit' } end
     local craftTable = findTable(tableId)
-    local recipe = recipeFor(recipeId)
+    local schema = Config.Schemas[tostring(schemaId or '')]
     if not craftTable then return { ok = false, code = 'invalid_table' } end
-    if not recipe then return { ok = false, code = 'invalid_recipe' } end
+    if not schema then return { ok = false, code = 'invalid_recipe' } end
     if not nearTable(source, craftTable) then return { ok = false, code = 'too_far' } end
-    if craftTable.recipes[recipe.id] == true then return { ok = false, code = 'already_learned' } end
-    if inventoryCount(source, recipe.schemaItem) < 1 then return { ok = false, code = 'schema_missing' } end
-    if not removeItem(source, recipe.schemaItem, 1) then return { ok = false, code = 'inventory_error' } end
-    craftTable.recipes[recipe.id] = true
+    local alreadyLearned = true
+    for i = 1, #schema.recipes do
+        if craftTable.recipes[schema.recipes[i]] ~= true then alreadyLearned = false break end
+    end
+    if alreadyLearned then return { ok = false, code = 'already_learned' } end
+    if inventoryCount(source, schema.item) < 1 then return { ok = false, code = 'schema_missing' } end
+    if not removeItem(source, schema.item, 1) then return { ok = false, code = 'inventory_error' } end
+    local previous = copy(craftTable.recipes)
+    for i = 1, #schema.recipes do craftTable.recipes[schema.recipes[i]] = true end
     if not saveRuntime() then
-        craftTable.recipes[recipe.id] = nil
-        addItem(source, recipe.schemaItem, 1, { rollback = 'craft_arm_schema' })
+        craftTable.recipes = previous
+        addItem(source, schema.item, 1, { rollback = 'craft_arm_schema' })
         return { ok = false, code = 'save_failed' }
     end
     publishRuntime()
-    return { ok = true, recipe = recipeView(source, craftTable, recipe) }
+    return { ok = true }
 end)
 
 lib.callback.register('craftarm:server:startCraft', function(source, tableId, recipeId)
@@ -292,7 +318,7 @@ lib.callback.register('craftarm:server:startCraft', function(source, tableId, re
     if not removed then return { ok = false, code = code } end
     local token = ('craft:%s:%s:%s'):format(source, os.time(), math.random(100000, 999999))
     craftSessions[source] = { token = token, tableId = craftTable.id, recipeId = recipe.id, startedAt = GetGameTimer(), finished = false }
-    return { ok = true, token = token, minimumDuration = recipe.minimumDuration }
+    return { ok = true, token = token, minimumDuration = recipe.minimumDuration, gameType = recipe.gameType, recipeId = recipe.id, recipeName = recipe.name }
 end)
 
 local function completeCraft(source, tableId, token)
@@ -311,7 +337,7 @@ local function completeCraft(source, tableId, token)
         return { ok = false, code = 'inventory_full', pending = true }
     end
     craftSessions[source] = nil
-    return { ok = true, item = recipe.outputItem, amount = recipe.outputAmount }
+    return { ok = true, item = recipe.outputItem, amount = recipe.outputAmount, label = recipe.name }
 end
 
 lib.callback.register('craftarm:server:completeCraft', completeCraft)
@@ -338,8 +364,6 @@ lib.callback.register('craftarm:server:creatorSave', function(source, kind, payl
         runtime.settings = {
             tableModel = cleanModel(payload.tableModel, current.tableModel),
             tableLabel = cleanText(payload.tableLabel, current.tableLabel, 60),
-            outputItem = cleanText(payload.outputItem, current.outputItem),
-            schemaItem = cleanText(payload.schemaItem, current.schemaItem),
             scrapItem = cleanText(payload.scrapItem, current.scrapItem),
             militaryItem = cleanText(payload.militaryItem, current.militaryItem),
             powderItem = cleanText(payload.powderItem, current.powderItem)

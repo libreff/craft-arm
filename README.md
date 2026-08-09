@@ -18,7 +18,7 @@ Table de fabrication d'armes persistante pour FiveM/ESX, créée par La Quica.
 
 ## Fonctionnement
 
-Chaque table possède une mémoire indépendante sauvegardée dans `tables.json`. Si l'hébergeur monte les ressources en lecture seule, le script bascule automatiquement sur la persistance KVP native de FiveM : le placement et la mémoire des schémas restent alors fonctionnels après un redémarrage. Lorsqu'un joueur insère le schéma `schémassnspistol`, la recette SNS Pistol devient définitivement accessible à tous les joueurs utilisant cette table.
+Chaque table possède une mémoire indépendante sauvegardée dans `tables.json`. Si l'hébergeur monte les ressources en lecture seule, le script bascule automatiquement sur la persistance KVP native de FiveM : le placement et la mémoire des schémas restent alors fonctionnels après un redémarrage. Lorsqu'un joueur insère le schéma `schémassnspistol`, les recettes SNS Pistol et `.45 ACP` deviennent définitivement accessibles à tous les joueurs utilisant cette table.
 
 Recette par défaut :
 
@@ -27,8 +27,14 @@ Recette par défaut :
 - 10 `poudreàcanon`
 - Récompense : 1 `WEAPON_SNSPISTOL`
 
-Le mini-jeu comprend la fonte de la ferraille, le moulage du canon et du chargeur, le refroidissement, la préparation de la crosse et l'assemblage final. Les paiements en matériaux, distances, schémas, durées et récompenses sont contrôlés côté serveur.
+Recette `.45 ACP` :
+
+- 2 `matérielmilitaire`
+- 6 `poudreàcanon`
+- Récompense : 6 `ammo-45`
+
+Le mini-jeu de l'arme comprend le chargement manuel du creuset, la fonte, le moulage du canon et du chargeur, le refroidissement, la préparation de la crosse et l'assemblage final. Le mini-jeu des munitions gère séparément la fonte du laiton, six moules de douilles et leur remplissage manuel en poudre. Les matériaux, distances, schémas, durées et récompenses sont contrôlés côté serveur.
 
 ## Créateur
 
-Le créateur permet de placer un nombre illimité de tables par raycast, choisir leur prop et leur nom, les supprimer, puis configurer tous les identifiants d'items. Les flèches règlent la rotation, `E` confirme et Retour arrière annule.
+Le créateur permet de placer un nombre illimité de tables par raycast, choisir leur prop et leur nom, les supprimer, puis configurer les identifiants des trois matériaux. Les identifiants du schéma, du SNS Pistol et des `.45 ACP` appartiennent au catalogue et ne sont volontairement pas exposés dans le Creator. Les flèches règlent la rotation, `E` confirme et Retour arrière annule.

@@ -20,6 +20,7 @@ ui_page 'web/index.html'
 files {
     'web/index.html',
     'web/style.css',
+    'web/responsive.css',
     'web/app.js',
     'web/games/*.js',
     'web/assets/*'

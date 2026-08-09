@@ -1,0 +1,14 @@
+@media (max-height: 800px) and (min-width: 961px) {
+    .bench-panel { padding: 19px; }
+    .bench-header { padding-bottom: 13px; }
+    .bench-header h1 { font-size: 29px; }
+    .bench-content { gap: 20px; padding-top: 16px; }
+    .blueprint-column { grid-template-rows: 365px auto; }
+    .blueprint-card { min-height: 365px; }
+    .catalog-panel { min-height: 0; }
+    .recipe-list { margin: 11px 0 9px; }
+    .recipe-card { min-height: 73px; }
+    .recipe-detail { padding: 11px; }
+    .ingredient { padding: 6px 9px; }
+    .craft-actions { margin-top: 8px; }
+}
