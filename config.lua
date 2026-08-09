@@ -40,7 +40,7 @@ Config.Defaults = {
 Config.Schemas = {
     sns = {
         id = 'sns',
-        name = 'Schéma SNS Pistol',
+        name = 'Schéma SNS Pistolet',
         item = 'schémassnspistol',
         recipes = { 'sns_pistol', 'ammo_45' }
     }

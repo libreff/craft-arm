@@ -12,3 +12,27 @@
     .ingredient { padding: 6px 9px; }
     .craft-actions { margin-top: 8px; }
 }
+
+.bench-panel {
+    background:
+        linear-gradient(105deg, rgba(9, 13, 13, .96), rgba(10, 14, 14, .82) 52%, rgba(7, 10, 10, .95)),
+        url("assets/workbench.jpg") center / cover no-repeat;
+}
+
+.blueprint-column,
+.catalog-panel {
+    border-radius: 14px;
+    background: rgba(6, 10, 10, .28);
+    box-shadow: 0 18px 55px rgba(0, 0, 0, .2);
+}
+
+.blueprint-column { padding: 10px; }
+.catalog-panel { padding: 12px; backdrop-filter: blur(2px); }
+
+.blueprint-weapon.ammo-blueprint {
+    left: 5%;
+    top: 24%;
+    width: 90%;
+    height: 33%;
+    filter: grayscale(.35) brightness(1.35) contrast(.95) opacity(.92) drop-shadow(0 5px 7px rgba(0, 0, 0, .45));
+}

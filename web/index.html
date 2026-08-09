@@ -25,13 +25,13 @@
                     <article class="blueprint-card">
                         <div class="blueprint-grid"></div>
                         <span id="recipe-state" class="recipe-state">SCHÉMA VERROUILLÉ</span>
-                        <img class="blueprint-weapon" src="assets/sns-pistol.png" alt="Schéma du SNS Pistol">
-                        <span class="dimension-line dimension-top">156 mm</span>
-                        <span class="dimension-line dimension-side">102 mm</span>
+                        <img id="blueprint-image" class="blueprint-weapon" src="assets/sns-pistol.png" alt="Schéma sélectionné">
+                        <span id="dimension-top" class="dimension-line dimension-top">156 mm</span>
+                        <span id="dimension-side" class="dimension-line dimension-side">102 mm</span>
                         <div class="blueprint-copy">
-                            <p>PLAN DE FABRICATION 01</p>
-                            <h2>SNS Pistol</h2>
-                            <span>Arme complète · Chargeur standard .45 ACP</span>
+                            <p id="blueprint-plan">PLAN DE FABRICATION 01</p>
+                            <h2 id="blueprint-title">SNS Pistol</h2>
+                            <span id="blueprint-subtitle">Arme complète · Chargeur standard .45 ACP</span>
                         </div>
                     </article>
 
@@ -39,7 +39,7 @@
                         <div class="schema-icon"><i></i><i></i><i></i></div>
                         <div>
                             <small>SCHÉMA REQUIS</small>
-                            <strong id="schema-name">schémassnspistol</strong>
+                            <strong id="schema-name">Schéma SNS Pistolet</strong>
                             <span id="schema-help">Débloque l’arme et ses munitions sur cette table.</span>
                         </div>
                         <button id="unlock-button">Insérer</button>
@@ -48,7 +48,7 @@
 
                 <section class="catalog-panel">
                     <div class="catalog-heading">
-                        <div><p class="eyebrow">FABRICATIONS DISPONIBLES</p><h2>Catalogue SNS</h2></div>
+                        <div><p class="eyebrow">FABRICATIONS DISPONIBLES</p><h2>Catalogue</h2></div>
                         <span class="difficulty">FABRICATION MANUELLE</span>
                     </div>
                     <div id="recipe-list" class="recipe-list"></div>

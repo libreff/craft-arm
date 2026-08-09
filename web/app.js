@@ -48,11 +48,22 @@
         craftButton.textContent = !recipe.learned ? 'Schéma requis' : (!enough ? 'Matériaux insuffisants' : `Fabriquer ${recipe.name}`);
     }
 
+    function renderBlueprint(recipe) {
+        const ammo = recipe.gameType === 'ammo';
+        $('#blueprint-image').src = recipeAsset(recipe);
+        $('#blueprint-image').classList.toggle('ammo-blueprint', ammo);
+        $('#blueprint-plan').textContent = ammo ? 'PLAN DE FABRICATION 02' : 'PLAN DE FABRICATION 01';
+        $('#blueprint-title').textContent = recipe.name;
+        $('#blueprint-subtitle').textContent = ammo ? 'Six douilles moulées · Chargement individuel' : 'Canon · carcasse · chargeur · assemblage final';
+        $('#dimension-top').textContent = ammo ? 'LOT DE 6' : '156 mm';
+        $('#dimension-side').textContent = ammo ? '.45 ACP' : '102 mm';
+    }
+
     function renderTable(data) {
         tableData = data;
         if (!data.recipes.some(recipe => recipe.id === selectedRecipeId)) selectedRecipeId = data.recipes[0].id;
         $('#table-label').textContent = data.label;
-        $('#schema-name').textContent = data.schema.item;
+        $('#schema-name').textContent = data.schema.name || 'Schéma SNS Pistolet';
         schemaSlot.classList.toggle('learned', data.schema.learned);
         recipeState.classList.toggle('learned', data.schema.learned);
         recipeState.textContent = data.schema.learned ? 'SCHÉMA MÉMORISÉ' : 'SCHÉMA VERROUILLÉ';
@@ -61,6 +72,7 @@
         unlockButton.textContent = data.schema.learned ? 'Enregistré' : 'Insérer';
         renderRecipeCards();
         renderRecipeDetail(selectedRecipe());
+        renderBlueprint(selectedRecipe());
         claimButton.classList.toggle('hidden', !data.pending);
     }
 
@@ -122,7 +134,7 @@
     if (!window.invokeNative) {
         const previewParams = new URLSearchParams(location.search);
         const preview = previewParams.get('preview');
-        const example = { ok: true, tableId: 1, label: 'Établi clandestin', pending: false, schema: { id: 'sns', item: 'schémassnspistol', learned: preview !== 'locked', hasItem: true }, recipes: [
+        const example = { ok: true, tableId: 1, label: 'Établi clandestin', pending: false, schema: { id: 'sns', name: 'Schéma SNS Pistolet', item: 'schémassnspistol', learned: preview !== 'locked', hasItem: true }, recipes: [
             { id: 'sns_pistol', name: 'SNS Pistol', description: 'Arme compacte assemblée artisanalement.', gameType: 'weapon', learned: preview !== 'locked', ingredients: [{ item: 'ferraille', label: 'Ferraille', count: 10, owned: 14, enough: true }, { item: 'matérielmilitaire', label: 'Matériel militaire', count: 5, owned: 7, enough: true }, { item: 'poudreàcanon', label: 'Poudre à canon', count: 10, owned: 12, enough: true }] },
             { id: 'ammo_45', name: '.45 ACP', description: 'Six cartouches, soit un chargeur standard complet du SNS Pistol.', gameType: 'ammo', learned: preview !== 'locked', ingredients: [{ item: 'matérielmilitaire', label: 'Matériel militaire', count: 2, owned: 7, enough: true }, { item: 'poudreàcanon', label: 'Poudre à canon', count: 6, owned: 12, enough: true }] }
         ] };

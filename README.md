@@ -33,7 +33,7 @@ Recette `.45 ACP` :
 - 6 `poudreàcanon`
 - Récompense : 6 `ammo-45`
 
-Le mini-jeu de l'arme comprend le chargement manuel du creuset, la fonte, le moulage du canon et du chargeur, le refroidissement, la préparation de la crosse et l'assemblage final. Le mini-jeu des munitions gère séparément la fonte du laiton, six moules de douilles et leur remplissage manuel en poudre. Les matériaux, distances, schémas, durées et récompenses sont contrôlés côté serveur.
+Le catalogue met à jour dynamiquement le plan technique affiché selon la recette sélectionnée. Le mini-jeu de l'arme comprend le chargement manuel du creuset, son déplacement dans le four, la chauffe, l'extraction, la coulée animée dans des moules détaillés, le refroidissement, la préparation de la crosse et l'assemblage final avec serrage des vis. Le mini-jeu des munitions gère séparément la fonte du laiton, six moules de douilles et leur remplissage manuel avec des sachets de poudre. Les matériaux, distances, schémas, durées et récompenses sont contrôlés côté serveur.
 
 ## Créateur
 
