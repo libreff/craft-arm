@@ -50,7 +50,7 @@
 
     function renderBlueprint(recipe) {
         const ammo = recipe.gameType === 'ammo';
-        $('#blueprint-image').src = recipeAsset(recipe);
+        $('#blueprint-image').src = ammo ? 'assets/ammo-45-blueprint.png' : recipeAsset(recipe);
         $('#blueprint-image').classList.toggle('ammo-blueprint', ammo);
         $('#blueprint-plan').textContent = ammo ? 'PLAN DE FABRICATION 02' : 'PLAN DE FABRICATION 01';
         $('#blueprint-title').textContent = recipe.name;
