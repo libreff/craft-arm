@@ -202,8 +202,8 @@ local function recipeFor(id)
         }
     elseif recipe.id == 'ammo_45' then
         recipe.ingredients = {
-            { item = runtime.settings.militaryItem, label = 'Matériel militaire', count = 2 },
-            { item = runtime.settings.powderItem, label = 'Poudre à canon', count = 6 }
+            { item = runtime.settings.militaryItem, label = 'Matériel militaire', count = 4 },
+            { item = runtime.settings.powderItem, label = 'Poudre à canon', count = 12 }
         }
     end
     return recipe

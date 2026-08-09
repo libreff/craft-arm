@@ -76,7 +76,7 @@
                 stock_extract: [14, 'Démoulage de la carcasse', 'Cliquez sur la pièce refroidie pour la réserver.'],
                 assembly: [15, 'Assemblage du SNS Pistol', 'Glissez les véritables composants sur le plan de montage.'],
                 tighten: [16, 'Serrage final', 'Cliquez sur les trois vis du modèle pour effectuer le serrage.'],
-                ammo_load: [1, 'Préparation du laiton', 'Glissez deux morceaux de matériel militaire dans le creuset.'],
+                ammo_load: [1, 'Préparation du laiton', 'Glissez quatre morceaux de matériel militaire dans le creuset.'],
                 ammo_furnace_load: [2, 'Mise au four du laiton', 'Glissez le creuset dans la chambre du four.'],
                 ammo_heat: [3, 'Fonte du laiton', 'Maintenez la commande de forge jusqu’à fusion complète.'],
                 ammo_furnace_extract: [4, 'Sortie du laiton', 'Sortez le creuset et posez-le sur la zone de coulée.'],
@@ -100,7 +100,7 @@
             if (this.state === 'stock_extract') return this.extracted.stock ? 100 : 0;
             if (this.state === 'assembly') return Object.values(this.assembly).filter(Boolean).length / 3 * 100;
             if (this.state === 'tighten') return this.screws.filter(Boolean).length / 3 * 100;
-            if (this.state === 'ammo_load') return this.loaded.ammoMilitary / 2 * 100;
+            if (this.state === 'ammo_load') return this.loaded.ammoMilitary / 4 * 100;
             if (this.state === 'ammo_pour') return this.fill.cases.reduce((a,b) => a+b, 0) / 6;
             if (this.state === 'ammo_extract') return this.extracted.cases.filter(Boolean).length / 6 * 100;
             if (this.state === 'ammo_powder') return this.fill.powder.reduce((a,b) => a+b, 0) / 6;
@@ -140,7 +140,7 @@
             this.down = event => {
                 this.pointer={x:event.clientX,y:event.clientY}; this.holding=true;
                 if(this.state==='weapon_load'&&this.loaded.scrap<3&&this.inside(this.scrapTray()))this.drag='scrap';
-                else if(this.state==='ammo_load'&&this.loaded.ammoMilitary<2&&this.inside(this.militaryTray()))this.drag='military';
+                else if(this.state==='ammo_load'&&this.loaded.ammoMilitary<4&&this.inside(this.militaryTray()))this.drag='military';
                 else if(this.state==='composite_load'){
                     if(!this.loaded.powder&&this.inside(this.powderTray()))this.drag='powder';
                     else if(!this.loaded.military&&this.inside(this.militaryTray()))this.drag='military';
@@ -175,7 +175,7 @@
                     else this.loaded[this.drag]=true;
                     this.beep(620,.06);this.updateProgress();
                     if(this.state==='weapon_load'&&this.loaded.scrap>=3){this.change('weapon_furnace_load',300)}
-                    else if(this.state==='ammo_load'&&this.loaded.ammoMilitary>=2){this.change('ammo_furnace_load',300)}
+                    else if(this.state==='ammo_load'&&this.loaded.ammoMilitary>=4){this.change('ammo_furnace_load',300)}
                     else if(this.state==='composite_load'&&this.loaded.powder&&this.loaded.military){this.change('composite_furnace_load',300)}
                 } else if(this.state==='assembly'&&this.drag){
                     const target=this.assemblyPieces()[this.drag].target;
@@ -334,7 +334,7 @@
             else if(['stock_pour','stock_cool','stock_extract'].includes(this.state)){this.drawMold(this.stockMold(),'stock',this.fill.stock);if(this.state==='stock_pour'&&this.drag!=='crucible')this.drawCrucible(this.pourCrucible(),100,true,true);this.drawPourTool()}
             else if(this.state==='assembly')this.drawAssembly();
             else if(this.state==='tighten'||(this.state==='done'&&this.mode==='weapon'))this.drawTighten();
-            else if(this.state==='ammo_load'){this.drawTray(this.militaryTray(),'military',2-this.loaded.ammoMilitary);this.drawCrucible(this.crucible(),0);this.drawDraggedMaterial()}
+            else if(this.state==='ammo_load'){this.drawTray(this.militaryTray(),'military',4-this.loaded.ammoMilitary);this.drawCrucible(this.crucible(),0);this.drawDraggedMaterial()}
             else if(['ammo_pour','ammo_cool','ammo_extract'].includes(this.state)){this.drawCaseMolds(this.fill.cases,this.state==='ammo_extract');if(this.state==='ammo_pour'&&this.drag!=='crucible')this.drawCrucible(this.pourCrucible(),100,false,true);this.drawPourTool()}
             else if(this.state==='ammo_powder'||this.state==='done')this.drawAmmoPowder();
         }

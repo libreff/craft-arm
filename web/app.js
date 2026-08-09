@@ -23,16 +23,17 @@
     function renderRecipeCards() {
         recipeList.innerHTML = '';
         for (const recipe of tableData.recipes) {
+            const ammoCount = Number(recipe.outputAmount) || 12;
             const button = document.createElement('button');
             button.className = `recipe-card${recipe.id === selectedRecipeId ? ' selected' : ''}${recipe.learned ? '' : ' locked'}`;
-            button.innerHTML = `<img src="${recipeAsset(recipe)}" alt=""><span><small>${recipe.gameType === 'ammo' ? 'MUNITIONS · LOT DE 6' : 'ARME DE POING'}</small><strong>${escapeHtml(recipe.name)}</strong><span>${recipe.learned ? 'Recette disponible' : 'Schéma requis'}</span></span>`;
+            button.innerHTML = `<img src="${recipeAsset(recipe)}" alt=""><span><small>${recipe.gameType === 'ammo' ? `MUNITIONS · LOT DE ${ammoCount}` : 'ARME DE POING'}</small><strong>${escapeHtml(recipe.name)}</strong><span>${recipe.learned ? 'Recette disponible' : 'Schéma requis'}</span></span>`;
             button.addEventListener('click', () => { selectedRecipeId = recipe.id; renderTable(tableData); });
             recipeList.appendChild(button);
         }
     }
 
     function renderRecipeDetail(recipe) {
-        $('#selected-kind').textContent = recipe.gameType === 'ammo' ? 'MUNITIONS · 6 CARTOUCHES' : 'ARME DE POING';
+        $('#selected-kind').textContent = recipe.gameType === 'ammo' ? `MUNITIONS · ${Number(recipe.outputAmount) || 12} CARTOUCHES` : 'ARME DE POING';
         $('#selected-name').textContent = recipe.name;
         $('#selected-description').textContent = recipe.description;
         $('#selected-image').src = recipeAsset(recipe);
@@ -50,12 +51,14 @@
 
     function renderBlueprint(recipe) {
         const ammo = recipe.gameType === 'ammo';
-        $('#blueprint-image').src = ammo ? 'assets/ammo-45-blueprint.png' : recipeAsset(recipe);
+        const ammoCount = Number(recipe.outputAmount) || 12;
+        $('#blueprint-image').src = recipeAsset(recipe);
         $('#blueprint-image').classList.toggle('ammo-blueprint', ammo);
+        $('#blueprint-image-secondary').classList.toggle('hidden', !ammo);
         $('#blueprint-plan').textContent = ammo ? 'PLAN DE FABRICATION 02' : 'PLAN DE FABRICATION 01';
         $('#blueprint-title').textContent = recipe.name;
-        $('#blueprint-subtitle').textContent = ammo ? 'Six douilles moulées · Chargement individuel' : 'Canon · carcasse · chargeur · assemblage final';
-        $('#dimension-top').textContent = ammo ? 'LOT DE 6' : '156 mm';
+        $('#blueprint-subtitle').textContent = ammo ? `${ammoCount} cartouches · Mini-jeu de six douilles` : 'Canon · carcasse · chargeur · assemblage final';
+        $('#dimension-top').textContent = ammo ? `LOT DE ${ammoCount}` : '156 mm';
         $('#dimension-side').textContent = ammo ? '.45 ACP' : '102 mm';
     }
 
@@ -136,7 +139,7 @@
         const preview = previewParams.get('preview');
         const example = { ok: true, tableId: 1, label: 'Établi clandestin', pending: false, schema: { id: 'sns', name: 'Schéma SNS Pistolet', item: 'schémassnspistol', learned: preview !== 'locked', hasItem: true }, recipes: [
             { id: 'sns_pistol', name: 'SNS Pistol', description: 'Arme compacte assemblée artisanalement.', gameType: 'weapon', learned: preview !== 'locked', ingredients: [{ item: 'ferraille', label: 'Ferraille', count: 10, owned: 14, enough: true }, { item: 'matérielmilitaire', label: 'Matériel militaire', count: 5, owned: 7, enough: true }, { item: 'poudreàcanon', label: 'Poudre à canon', count: 10, owned: 12, enough: true }] },
-            { id: 'ammo_45', name: '.45 ACP', description: 'Six cartouches, soit un chargeur standard complet du SNS Pistol.', gameType: 'ammo', learned: preview !== 'locked', ingredients: [{ item: 'matérielmilitaire', label: 'Matériel militaire', count: 2, owned: 7, enough: true }, { item: 'poudreàcanon', label: 'Poudre à canon', count: 6, owned: 12, enough: true }] }
+            { id: 'ammo_45', name: '.45 ACP', description: 'Douze cartouches, soit deux chargeurs standards complets du SNS Pistol.', gameType: 'ammo', outputAmount: 12, learned: preview !== 'locked', ingredients: [{ item: 'matérielmilitaire', label: 'Matériel militaire', count: 4, owned: 7, enough: true }, { item: 'poudreàcanon', label: 'Poudre à canon', count: 12, owned: 12, enough: true }] }
         ] };
         if (preview === 'workbench' || preview === 'locked') openWorkbench(example);
         if (preview === 'game' || preview === 'ammo') {

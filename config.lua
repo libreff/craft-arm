@@ -65,15 +65,15 @@ Config.Recipes = {
     ammo_45 = {
         id = 'ammo_45',
         name = '.45 ACP',
-        description = 'Six cartouches, soit un chargeur standard complet du SNS Pistol.',
+        description = 'Douze cartouches, soit deux chargeurs standards complets du SNS Pistol.',
         schemaId = 'sns',
         gameType = 'ammo',
         outputItem = 'ammo-45',
-        outputAmount = 6,
+        outputAmount = 12,
         minimumDuration = 18,
         ingredients = {
-            { item = Config.Defaults.militaryItem, label = 'Matériel militaire', count = 2 },
-            { item = Config.Defaults.powderItem, label = 'Poudre à canon', count = 6 }
+            { item = Config.Defaults.militaryItem, label = 'Matériel militaire', count = 4 },
+            { item = Config.Defaults.powderItem, label = 'Poudre à canon', count = 12 }
         }
     }
 }

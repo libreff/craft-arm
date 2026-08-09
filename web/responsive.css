@@ -30,10 +30,12 @@
 .catalog-panel { padding: 12px; backdrop-filter: blur(2px); }
 
 .blueprint-weapon.ammo-blueprint {
-    left: 7%;
-    top: 25%;
-    width: 86%;
-    height: 29%;
+    left: 9%;
+    top: 21%;
+    width: 82%;
+    height: 21%;
     object-fit: contain;
-    filter: opacity(.88) drop-shadow(0 0 5px rgba(150, 229, 237, .18));
+    filter: grayscale(1) brightness(1.65) contrast(.78) opacity(.72) drop-shadow(0 0 1px #bde9e8);
 }
+
+.blueprint-weapon.secondary-ammo { top: 36%; }
