@@ -1,6 +1,9 @@
 local ESX = exports.es_extended:getSharedObject()
 local resourceName = GetCurrentResourceName()
-local dataFile = 'data/tables.json'
+-- SaveResourceFile ne crée pas toujours les sous-dossiers sur les hébergeurs FiveM.
+-- Le fichier est donc conservé à la racine de la ressource et livré dès l'installation.
+local dataFile = 'tables.json'
+local legacyDataFile = 'data/tables.json'
 
 local runtime = {
     nextId = 1,
@@ -99,8 +102,25 @@ local function removeItem(source, item, count)
 end
 
 local function saveRuntime()
-    local encoded = json.encode(runtime)
-    return SaveResourceFile(resourceName, dataFile, encoded, #encoded) ~= false
+    local ok, encoded = pcall(json.encode, runtime)
+    if not ok or type(encoded) ~= 'string' then
+        print(('[%s] Impossible d encoder la configuration des tables.'):format(resourceName))
+        return false
+    end
+
+    local saved = SaveResourceFile(resourceName, dataFile, encoded, -1)
+    if saved == false then
+        print(('[%s] Echec SaveResourceFile pour %s. Verifiez les droits d ecriture de la ressource.'):format(resourceName, dataFile))
+        return false
+    end
+
+    local written = LoadResourceFile(resourceName, dataFile)
+    if written ~= encoded then
+        print(('[%s] Le fichier %s n a pas pu etre relu apres sa sauvegarde.'):format(resourceName, dataFile))
+        return false
+    end
+
+    return true
 end
 
 local function normalize(decoded)
@@ -137,6 +157,9 @@ end
 
 do
     local raw = LoadResourceFile(resourceName, dataFile)
+    if not raw or raw == '' then
+        raw = LoadResourceFile(resourceName, legacyDataFile)
+    end
     if raw and raw ~= '' then
         local ok, decoded = pcall(json.decode, raw)
         if ok then normalize(decoded) else print(('[%s] %s est invalide.'):format(resourceName, dataFile)) end
