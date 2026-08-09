@@ -4,6 +4,7 @@ local resourceName = GetCurrentResourceName()
 -- Le fichier est donc conservé à la racine de la ressource et livré dès l'installation.
 local dataFile = 'tables.json'
 local legacyDataFile = 'data/tables.json'
+local storageKey = ('%s:tables'):format(resourceName)
 
 local runtime = {
     nextId = 1,
@@ -108,15 +109,25 @@ local function saveRuntime()
         return false
     end
 
-    local saved = SaveResourceFile(resourceName, dataFile, encoded, -1)
-    if saved == false then
-        print(('[%s] Echec SaveResourceFile pour %s. Verifiez les droits d ecriture de la ressource.'):format(resourceName, dataFile))
-        return false
+    -- Les KVP sont la persistance de secours native FiveM lorsque l'hébergeur
+    -- monte les ressources en lecture seule. Ils sont propres à cette ressource.
+    local kvpOk = pcall(SetResourceKvp, storageKey, encoded)
+    local kvpWritten = kvpOk and GetResourceKvpString(storageKey) == encoded
+
+    -- On maintient également le JSON lisible par l'administrateur lorsque le
+    -- système de fichiers de l'hébergeur l'autorise.
+    local fileOk, saved = pcall(SaveResourceFile, resourceName, dataFile, encoded, -1)
+    local fileWritten = false
+    if fileOk and saved ~= false then
+        fileWritten = LoadResourceFile(resourceName, dataFile) == encoded
     end
 
-    local written = LoadResourceFile(resourceName, dataFile)
-    if written ~= encoded then
-        print(('[%s] Le fichier %s n a pas pu etre relu apres sa sauvegarde.'):format(resourceName, dataFile))
+    if not fileWritten and kvpWritten then
+        print(('[%s] %s est en lecture seule : sauvegarde KVP active.'):format(resourceName, dataFile))
+    end
+
+    if not fileWritten and not kvpWritten then
+        print(('[%s] Echec des sauvegardes JSON et KVP.'):format(resourceName))
         return false
     end
 
@@ -156,7 +167,10 @@ local function normalize(decoded)
 end
 
 do
-    local raw = LoadResourceFile(resourceName, dataFile)
+    local raw = GetResourceKvpString(storageKey)
+    if not raw or raw == '' then
+        raw = LoadResourceFile(resourceName, dataFile)
+    end
     if not raw or raw == '' then
         raw = LoadResourceFile(resourceName, legacyDataFile)
     end

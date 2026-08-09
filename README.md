@@ -18,7 +18,7 @@ Table de fabrication d'armes persistante pour FiveM/ESX, créée par La Quica.
 
 ## Fonctionnement
 
-Chaque table possède une mémoire indépendante sauvegardée dans `tables.json`. Le fichier est fourni directement à la racine afin de rester compatible avec les hébergeurs FiveM qui empêchent `SaveResourceFile` de créer un sous-dossier. Lorsqu'un joueur insère le schéma `schémassnspistol`, la recette SNS Pistol devient définitivement accessible à tous les joueurs utilisant cette table.
+Chaque table possède une mémoire indépendante sauvegardée dans `tables.json`. Si l'hébergeur monte les ressources en lecture seule, le script bascule automatiquement sur la persistance KVP native de FiveM : le placement et la mémoire des schémas restent alors fonctionnels après un redémarrage. Lorsqu'un joueur insère le schéma `schémassnspistol`, la recette SNS Pistol devient définitivement accessible à tous les joueurs utilisant cette table.
 
 Recette par défaut :
 
